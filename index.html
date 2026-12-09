@@ -1,343 +1,662 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VÃ­aExpress Colombia | EnvÃ­os Nacionales</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VíaExpress Colombia | Envíos Nacionales</title>
 
-  <style>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    *{
-      margin:0;
-      padding:0;
-      box-sizing:border-box;
-      font-family:Arial,sans-serif;
-    }
+<!-- jsPDF + AutoTable para la factura -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
-    html{
-      scroll-behavior:smooth;
-    }
+<style>
 
-    body{
-      background:#f4f7fb;
-      color:#222;
-    }
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',Arial,sans-serif;
+}
 
-    header{
-      background:linear-gradient(135deg,#0d47a1,#1976d2);
-      color:white;
-      padding:25px;
-      text-align:center;
-    }
+html{
+  scroll-behavior:smooth;
+}
 
-    header h1{
-      font-size:40px;
-      margin-bottom:10px;
-    }
+body{
+  background:#f4f7fb;
+  color:#222;
+  overflow-x:hidden;
+}
 
-    header p{
-      font-size:18px;
-    }
+header{
+  background:linear-gradient(135deg,#0d47a1,#1976d2);
+  color:white;
+  padding:25px;
+  text-align:center;
+}
 
-    nav{
-      background:#08306b;
-      padding:15px;
-      text-align:center;
-      position:sticky;
-      top:0;
-      z-index:999;
-    }
+header h1{
+  font-size:40px;
+  margin-bottom:10px;
+}
 
-    nav a{
-      color:white;
-      text-decoration:none;
-      margin:0 15px;
-      font-weight:bold;
-      transition:0.3s;
-    }
+header p{
+  font-size:18px;
+}
 
-    nav a:hover{
-      color:#ffcc80;
-    }
+nav{
+  background:#08306b;
+  padding:15px;
+  text-align:center;
+  position:sticky;
+  top:0;
+  z-index:999;
+}
 
-    .hero{
-      padding:90px 20px;
-      text-align:center;
-      background:url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=1400&auto=format&fit=crop') center/cover;
-      color:white;
-      position:relative;
-    }
+nav a{
+  color:white;
+  text-decoration:none;
+  margin:0 15px;
+  font-weight:bold;
+  transition:0.3s;
+}
 
-    .hero::before{
-      content:"";
-      position:absolute;
-      inset:0;
-      background:rgba(0,0,0,0.5);
-    }
+nav a:hover{
+  color:#ffcc80;
+}
 
-    .hero *{
-      position:relative;
-      z-index:1;
-    }
+.hero{
+  padding:90px 20px;
+  text-align:center;
+  background:url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=1400&auto=format&fit=crop') center/cover;
+  color:white;
+  position:relative;
+}
 
-    .hero h2{
-      font-size:52px;
-      margin-bottom:20px;
-      text-shadow:2px 2px 5px rgba(0,0,0,0.6);
-    }
+.hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0.5);
+}
 
-    .hero p{
-      font-size:22px;
-      margin-bottom:30px;
-    }
+.hero *{
+  position:relative;
+  z-index:1;
+}
 
-    .btn{
-      display:inline-block;
-      padding:15px 35px;
-      background:#ff9800;
-      color:white;
-      text-decoration:none;
-      border-radius:12px;
-      font-size:18px;
-      font-weight:bold;
-      transition:0.3s;
-    }
+.hero h2{
+  font-size:52px;
+  margin-bottom:20px;
+  text-shadow:2px 2px 5px rgba(0,0,0,0.6);
+}
 
-    .btn:hover{
-      background:#f57c00;
-      transform:scale(1.04);
-    }
+.hero p{
+  font-size:22px;
+  margin-bottom:30px;
+}
 
-    section{
-      padding:60px 20px;
-      max-width:1200px;
-      margin:auto;
-    }
+.btn{
+  display:inline-block;
+  padding:15px 35px;
+  background:#ff9800;
+  color:white;
+  text-decoration:none;
+  border-radius:12px;
+  font-size:18px;
+  font-weight:bold;
+  transition:0.3s;
+  border:none;
+  cursor:pointer;
+}
 
-    .cards{
-      display:grid;
-      grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
-      gap:25px;
-      margin-top:40px;
-    }
+.btn:hover{
+  background:#f57c00;
+  transform:scale(1.04);
+}
 
-    .card{
-      background:white;
-      padding:30px;
-      border-radius:18px;
-      box-shadow:0 5px 15px rgba(0,0,0,0.1);
-      text-align:center;
-      transition:0.3s;
-    }
+section{
+  padding:60px 20px;
+  max-width:1200px;
+  margin:auto;
+}
 
-    .card:hover{
-      transform:translateY(-5px);
-    }
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:25px;
+  margin-top:40px;
+}
 
-    .card h3{
-      margin-bottom:15px;
-      color:#0d47a1;
-    }
+.card{
+  background:white;
+  padding:30px;
+  border-radius:18px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  text-align:center;
+  transition:0.3s;
+}
 
-    .tracking-box{
-      background:white;
-      padding:40px;
-      border-radius:20px;
-      box-shadow:0 5px 20px rgba(0,0,0,0.1);
-      text-align:center;
-      margin-top:40px;
-    }
+.card:hover{
+  transform:translateY(-5px);
+}
 
-    .tracking-box input{
-      width:100%;
-      max-width:500px;
-      padding:15px;
-      border-radius:10px;
-      border:1px solid #ccc;
-      margin-bottom:20px;
-      font-size:16px;
-    }
+.card h3{
+  margin-bottom:15px;
+  color:#0d47a1;
+}
 
-    .tracking-box button{
-      padding:15px 30px;
-      background:#1976d2;
-      border:none;
-      color:white;
-      border-radius:10px;
-      font-size:16px;
-      cursor:pointer;
-      transition:0.3s;
-    }
+/* ========================================= */
+/* TRACKING                                  */
+/* ========================================= */
 
-    .tracking-box button:hover{
-      background:#1256a3;
-    }
+.tracking-box{
+  background:white;
+  padding:40px;
+  border-radius:20px;
+  box-shadow:0 5px 20px rgba(0,0,0,0.1);
+  text-align:center;
+  margin-top:40px;
+  max-width:820px;
+  margin-left:auto;
+  margin-right:auto;
+}
 
-    #resultado{
-      margin-top:30px;
-      text-align:left;
-      background:#f1f5ff;
-      padding:25px;
-      border-radius:15px;
-      display:none;
-      line-height:1.9;
-    }
+.tracking-box input{
+  width:100%;
+  max-width:500px;
+  padding:15px;
+  border-radius:10px;
+  border:1px solid #ccc;
+  margin-bottom:20px;
+  font-size:16px;
+  text-align:center;
+  outline:none;
+  transition:0.2s;
+}
 
-    .historia{
-      background:white;
-      border-radius:20px;
-      padding:40px;
-      box-shadow:0 5px 20px rgba(0,0,0,0.08);
-      line-height:1.8;
-      font-size:18px;
-      margin-top:30px;
-    }
+.tracking-box input:focus{
+  border-color:#1976d2;
+  box-shadow:0 0 0 3px rgba(25,118,210,0.15);
+}
 
-    .footer-links{
-      margin-top:15px;
-    }
+.tracking-box button{
+  padding:15px 30px;
+  background:#1976d2;
+  border:none;
+  color:white;
+  border-radius:10px;
+  font-size:16px;
+  cursor:pointer;
+  transition:0.3s;
+  font-weight:600;
+}
 
-    .footer-links a{
-      color:#ffcc80;
-      margin:0 10px;
-      cursor:pointer;
-      text-decoration:none;
-      font-weight:bold;
-    }
+.tracking-box button:hover{
+  background:#1256a3;
+  transform:translateY(-2px);
+}
 
-    .footer-links a:hover{
-      text-decoration:underline;
-    }
+/* CONTENEDOR DEL RESULTADO (CENTRADO Y FUERA DE LA CAJA) */
 
-    footer{
-      background:#0d47a1;
-      color:white;
-      text-align:center;
-      padding:25px;
-      margin-top:50px;
-    }
+#resultado{
+  max-width:920px;
+  margin:45px auto 0;
+  text-align:left;
+  display:none;
+}
 
-    .modal{
-      display:none;
-      position:fixed;
-      z-index:10000;
-      left:0;
-      top:0;
-      width:100%;
-      height:100%;
-      background:rgba(0,0,0,0.65);
-      justify-content:center;
-      align-items:center;
-      padding:20px;
-    }
+.result-card{
+  background:white;
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:0 15px 35px rgba(0,0,0,0.10);
+  animation:aparecer 0.4s ease;
+}
 
-    .modal-content{
-      background:white;
-      max-width:650px;
-      width:100%;
-      border-radius:20px;
-      padding:35px;
-      position:relative;
-      animation:aparecer 0.3s ease;
-    }
+.result-header{
+  background:linear-gradient(135deg,#1976d2,#0d47a1);
+  color:white;
+  padding:28px 30px;
+  text-align:center;
+}
 
-    .modal-content h2{
-      color:#0d47a1;
-      margin-bottom:20px;
-    }
+.result-header h3{
+  font-size:26px;
+  margin-bottom:6px;
+  font-weight:700;
+}
 
-    .modal-content p{
-      line-height:1.8;
-      margin-bottom:10px;
-    }
+.result-header p{
+  font-size:14px;
+  opacity:0.92;
+  font-weight:400;
+}
 
-    .cerrar{
-      position:absolute;
-      right:20px;
-      top:15px;
-      font-size:30px;
-      cursor:pointer;
-      color:#555;
-    }
+.result-body{
+  padding:30px;
+}
 
-    .cerrar:hover{
-      color:red;
-    }
+.result-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:20px;
+}
 
-    @keyframes aparecer{
-      from{
-        opacity:0;
-        transform:scale(0.8);
-      }
-      to{
-        opacity:1;
-        transform:scale(1);
-      }
-    }
+.info-box{
+  background:#f1f5ff;
+  border-radius:14px;
+  padding:20px;
+  border:1px solid #dbe6fb;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  min-height:92px;
+}
 
-    .whatsapp-float{
-      position:fixed;
-      width:75px;
-      height:75px;
-      bottom:25px;
-      right:25px;
-      background:#25D366;
-      border-radius:50%;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      box-shadow:0 10px 25px rgba(0,0,0,0.25);
-      z-index:9999;
-      animation:whatsappPulse 2s infinite;
-    }
+.info-box span{
+  display:block;
+  font-size:13px;
+  color:#5a6b85;
+  font-weight:500;
+}
 
-    .whatsapp-float img{
-      width:42px;
-      height:42px;
-    }
+.info-box strong{
+  color:#08306b;
+  font-size:17px;
+  font-weight:600;
+  word-break:break-word;
+  line-height:1.4;
+}
 
-    @keyframes whatsappPulse{
-      0%{
-        transform:scale(1);
-      }
-      50%{
-        transform:scale(1.08);
-      }
-      100%{
-        transform:scale(1);
-      }
-    }
+.status-box{
+  margin-top:25px;
+  background:#ecfff3;
+  border:1px solid #9be7b7;
+  color:#0c7a3e;
+  padding:18px 22px;
+  border-radius:14px;
+  font-weight:600;
+  text-align:center;
+  font-size:16px;
+}
 
-    @keyframes logoFloat{
-      0%{
-        transform:translateY(0px);
-      }
-      50%{
-        transform:translateY(-10px);
-      }
-      100%{
-        transform:translateY(0px);
-      }
-    }
+.route-box{
+  margin-top:25px;
+  background:linear-gradient(135deg,#eef6ff,#e0f0ff);
+  border:1px solid #cfe4ff;
+  border-radius:14px;
+  padding:22px;
+  text-align:center;
+}
 
-    @media(max-width:768px){
+.route-box h4{
+  color:#08306b;
+  margin-bottom:10px;
+  font-size:18px;
+  font-weight:700;
+}
 
-      .hero h2{
-        font-size:35px;
-      }
+.route-box p{
+  font-size:16px;
+  color:#08306b;
+  font-weight:500;
+}
 
-      .hero p{
-        font-size:18px;
-      }
+.obs-box{
+  margin-top:20px;
+  background:#fffbef;
+  border:1px solid #f2e2a8;
+  border-radius:14px;
+  padding:20px 22px;
+}
 
-      nav a{
-        display:inline-block;
-        margin:10px;
-      }
+.obs-box span{
+  display:block;
+  font-size:12px;
+  color:#8a6d1f;
+  margin-bottom:8px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+}
 
-    }
+.obs-box strong{
+  color:#4d3a06;
+  font-weight:500;
+  white-space:pre-wrap;
+  word-break:break-word;
+  line-height:1.6;
+  display:block;
+  font-size:15px;
+}
 
-  </style>
+.loading-box,
+.error-box,
+.warning-box{
+  padding:24px;
+  border-radius:14px;
+  font-weight:600;
+  text-align:center;
+  max-width:640px;
+  margin:0 auto;
+  font-size:15px;
+}
+
+.loading-box{
+  background:#eef8ff;
+  color:#1976d2;
+}
+
+.error-box{
+  background:#fff1f1;
+  color:#d10000;
+}
+
+.warning-box{
+  background:#fff8e6;
+  color:#c27b00;
+}
+
+/* HISTORIA */
+
+.historia{
+  background:white;
+  border-radius:20px;
+  padding:40px;
+  box-shadow:0 5px 20px rgba(0,0,0,0.08);
+  line-height:1.8;
+  font-size:18px;
+  margin-top:30px;
+}
+
+/* ========================================= */
+/* SECCIÓN ADMINISTRATIVA (FINAL DE PÁGINA)  */
+/* ========================================= */
+
+.admin-section{
+  padding:80px 20px;
+  background:#08306b;
+  text-align:center;
+  border-top:4px solid #ff9800;
+  max-width:none;
+}
+
+.admin-section h2{
+  color:white;
+  font-size:32px;
+  margin-bottom:12px;
+}
+
+.admin-section p{
+  color:#c8d4e3;
+  margin-bottom:30px;
+  font-size:16px;
+}
+
+.admin-section .btn{
+  background:#ff9800;
+  box-shadow:0 10px 25px rgba(255,152,0,0.35);
+}
+
+.admin-section .btn:hover{
+  background:#f57c00;
+}
+
+/* FOOTER */
+
+.footer-links{
+  margin-top:15px;
+}
+
+.footer-links a{
+  color:#ffcc80;
+  margin:0 10px;
+  cursor:pointer;
+  text-decoration:none;
+  font-weight:bold;
+}
+
+.footer-links a:hover{
+  text-decoration:underline;
+}
+
+footer{
+  background:#0d47a1;
+  color:white;
+  text-align:center;
+  padding:25px;
+}
+
+/* WHATSAPP */
+
+.whatsapp-float{
+  position:fixed;
+  width:75px;
+  height:75px;
+  bottom:25px;
+  right:25px;
+  background:#25D366;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 10px 25px rgba(0,0,0,0.25);
+  z-index:9999;
+  animation:whatsappPulse 2s infinite;
+}
+
+.whatsapp-float img{
+  width:42px;
+  height:42px;
+}
+
+/* ANIMACIONES */
+
+@keyframes aparecer{
+  from{ opacity:0; transform:scale(0.96); }
+  to{ opacity:1; transform:scale(1); }
+}
+
+@keyframes logoFloat{
+  0%{ transform:translateY(0px); }
+  50%{ transform:translateY(-10px); }
+  100%{ transform:translateY(0px); }
+}
+
+@keyframes whatsappPulse{
+  0%{ transform:scale(1); }
+  50%{ transform:scale(1.08); }
+  100%{ transform:scale(1); }
+}
+
+/* MODAL GENÉRICO (footer) */
+
+.modal{
+  display:none;
+  position:fixed;
+  z-index:10000;
+  left:0;
+  top:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.65);
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+
+.modal-content{
+  background:white;
+  max-width:650px;
+  width:100%;
+  border-radius:20px;
+  padding:35px;
+  position:relative;
+  animation:aparecer 0.3s ease;
+  max-height:90vh;
+  overflow-y:auto;
+}
+
+.modal-content h2{
+  color:#0d47a1;
+  margin-bottom:20px;
+}
+
+.modal-content p{
+  line-height:1.8;
+  margin-bottom:10px;
+}
+
+.cerrar{
+  position:absolute;
+  right:20px;
+  top:15px;
+  font-size:30px;
+  cursor:pointer;
+  color:#555;
+  line-height:1;
+}
+
+.cerrar:hover{
+  color:red;
+}
+
+/* ========================================= */
+/* MODAL ADMIN                               */
+/* ========================================= */
+
+.admin-modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(6,20,38,0.78);
+  backdrop-filter:blur(5px);
+  z-index:11000;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+.admin-modal.active{
+  display:flex;
+}
+
+.admin-modal .modal-content{
+  background:white;
+  border-radius:20px;
+  width:100%;
+  max-width:620px;
+  padding:38px;
+  position:relative;
+  animation:aparecer 0.35s ease;
+  max-height:90vh;
+  overflow-y:auto;
+}
+
+.admin-modal h3{
+  color:#0d47a1;
+  font-size:26px;
+  margin-bottom:6px;
+}
+
+.admin-modal .sub{
+  color:#6b7280;
+  font-size:14px;
+  margin-bottom:25px;
+}
+
+.fields-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0 16px;
+}
+
+.field{
+  margin-bottom:16px;
+  text-align:left;
+}
+
+.field.full{
+  grid-column:1 / -1;
+}
+
+.field label{
+  display:block;
+  font-size:13px;
+  color:#4b5563;
+  margin-bottom:6px;
+  font-weight:500;
+}
+
+.field input,
+.field select,
+.field textarea{
+  width:100%;
+  padding:13px 15px;
+  border:1px solid #dbe6f5;
+  background:#f7fbff;
+  border-radius:12px;
+  font-size:15px;
+  font-family:inherit;
+  outline:none;
+  transition:0.2s;
+}
+
+.field textarea{
+  resize:vertical;
+  min-height:85px;
+  line-height:1.5;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus{
+  border-color:#1976d2;
+  background:#fff;
+  box-shadow:0 0 0 3px rgba(25,118,210,0.15);
+}
+
+.admin-modal .btn{
+  width:100%;
+  margin-top:10px;
+  border-radius:12px;
+}
+
+.link-logout{
+  display:block;
+  text-align:center;
+  margin-top:16px;
+  font-size:14px;
+  color:#8a97a8;
+  cursor:pointer;
+  text-decoration:underline;
+}
+
+.link-logout:hover{
+  color:#d10000;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:768px){
+
+  .hero h2{ font-size:35px; }
+  .hero p{ font-size:18px; }
+  nav a{ display:inline-block; margin:10px; }
+
+  .fields-grid{ grid-template-columns:1fr; }
+  .result-grid{ grid-template-columns:1fr; gap:14px; }
+  .result-body{ padding:22px 18px; }
+  .result-header h3{ font-size:21px; }
+  .info-box{ min-height:auto; padding:16px; }
+  .admin-modal .modal-content{ padding:28px 22px; }
+
+}
+
+</style>
 </head>
 
 <body>
@@ -346,19 +665,20 @@
 
 <div style="margin-bottom:20px;">
 
-<img src="https://i.ibb.co/8gZSmqTX/file-00000000765471f7805d170872ba2170.png"
-alt="Logo VÃ­aExpress"
+<img
+src="https://i.ibb.co/8gZSmqTX/file-00000000765471f7805d170872ba2170.png"
+alt="Logo VíaExpress"
 loading="eager"
 fetchpriority="high"
 style="width:220px;max-width:90%;height:auto;display:block;margin:auto;object-fit:contain;background:white;padding:18px;border-radius:28px;box-shadow:0 10px 30px rgba(0,0,0,0.25);animation:logoFloat 3s ease-in-out infinite;">
 
-<p style="margin-top: 10px; font-weight: bold; font-size: 14px;">NIT 901.509.697-8</p>
+<p style="margin-top:10px;font-weight:bold;font-size:14px;">NIT 901.509.697-8</p>
 
 </div>
 
-<h1>VÃ­aExpress</h1>
+<h1>VíaExpress</h1>
 
-<p>Soluciones rÃ¡pidas y seguras de mensajerÃ­a y paqueterÃ­a en toda Colombia ðŸššðŸ“¦</p>
+<p>Soluciones rápidas y seguras de mensajería y paquetería en toda Colombia </p>
 
 </header>
 
@@ -367,18 +687,18 @@ style="width:220px;max-width:90%;height:auto;display:block;margin:auto;object-fi
 <a href="#inicio">Inicio</a>
 <a href="#servicios">Servicios</a>
 <a href="#historia">Nosotros</a>
-<a href="#rastreo">Rastrear GuÃ­a</a>
+<a href="#rastreo">Rastrear Guía</a>
 <a href="#contacto">Contacto</a>
 
 </nav>
 
 <section class="hero" id="inicio">
 
-<h2>EnvÃ­os Nacionales en Toda Colombia</h2>
+<h2>Envíos Nacionales en Toda Colombia</h2>
 
-<p>Rastrea tus paquetes en tiempo real con nÃºmero de guÃ­a.</p>
+<p>Rastrea tus paquetes en tiempo real con número de guía.</p>
 
-<a href="#rastreo" class="btn">Rastrear EnvÃ­o</a>
+<a href="#rastreo" class="btn">Rastrear Envío</a>
 
 </section>
 
@@ -391,18 +711,18 @@ Nuestros Servicios
 <div class="cards">
 
 <div class="card">
-<h3>EnvÃ­os Express</h3>
-<p>Entregas rÃ¡pidas en principales ciudades de Colombia.</p>
+<h3>Envíos Express</h3>
+<p>Entregas rápidas en principales ciudades de Colombia.</p>
 </div>
 
 <div class="card">
 <h3>Seguimiento en Tiempo Real</h3>
-<p>Consulta el estado de tu paquete con tu nÃºmero de guÃ­a.</p>
+<p>Consulta el estado de tu paquete con tu número de guía.</p>
 </div>
 
 <div class="card">
 <h3>Cobertura Nacional</h3>
-<p>Enviamos a BogotÃ¡, MedellÃ­n, Cali, Barranquilla y mÃ¡s.</p>
+<p>Enviamos a Bogotá, Medellín, Cali, Barranquilla y más.</p>
 </div>
 
 </div>
@@ -418,12 +738,12 @@ Nuestra Historia
 <div class="historia">
 
 <p>
-VÃ­aExpress naciÃ³ en el aÃ±o <strong>2017</strong> con el objetivo de ofrecer soluciones rÃ¡pidas,
-modernas y seguras para el transporte de paquetes y mensajerÃ­a en Colombia.
+VíaExpress nació en el año <strong>2017</strong> con el objetivo de ofrecer soluciones rápidas,
+modernas y seguras para el transporte de paquetes y mensajería en Colombia.
 </p>
 
 <p>
-Actualmente contamos con cobertura nacional y un sistema moderno de rastreo de guÃ­as
+Actualmente contamos con cobertura nacional y un sistema moderno de rastreo de guías
 para brindar confianza y tranquilidad a nuestros clientes.
 </p>
 
@@ -434,22 +754,22 @@ para brindar confianza y tranquilidad a nuestros clientes.
 <section id="rastreo">
 
 <h2 style="text-align:center;font-size:35px;color:#0d47a1;">
-Rastrea Tu EnvÃ­o
+Rastrea Tu Envío
 </h2>
 
 <div class="tracking-box">
 
-<input type="text" id="guia" placeholder="Ingresa tu nÃºmero de guÃ­a">
+<input type="text" id="guia" placeholder="Ingresa tu número de guía">
 
 <br>
 
 <button onclick="buscarGuia()">
-Buscar GuÃ­a
+Buscar Guía
 </button>
 
-<div id="resultado"></div>
-
 </div>
+
+<div id="resultado"></div>
 
 </section>
 
@@ -473,38 +793,47 @@ Contacto
 
 <div class="card">
 <h3>Horario</h3>
-<p>Lunes a SÃ¡bado 8:00 AM - 6:00 PM</p>
+<p>Lunes a Sábado 8:00 AM - 6:00 PM</p>
 </div>
 
 </div>
 
 </section>
 
-<a href="https://wa.me/+573138596350"
-class="whatsapp-float"
-target="_blank">
+<!-- SECCIÓN ADMINISTRATIVA (AL FINAL DE LA PÁGINA) -->
 
-<img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"
-alt="WhatsApp">
+<section class="admin-section" id="administracion">
 
+<h2>Panel administrativo</h2>
+
+<p>Acceso exclusivo para registrar y actualizar envíos</p>
+
+<button class="btn" onclick="openAdminModal()">
+ Acceso administrativo
+</button>
+
+</section>
+
+<a href="https://wa.me/+573138596350" class="whatsapp-float" target="_blank">
+<img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp">
 </a>
 
 <footer>
 
-<p>Â© 2026 VÃ­aExpress Colombia - Todos los derechos reservados</p>
+<p>© 2026 VíaExpress Colombia - Todos los derechos reservados</p>
 <p>CALLE 23 A N 10 73 Casanare</p>
 
 <div class="footer-links">
 
-<a onclick="abrirModal('contactanos')">ContÃ¡ctanos</a>
-
+<a onclick="abrirModal('contactanos')">Contáctanos</a>
 <a onclick="abrirModal('nosotros')">Nosotros</a>
-
-<a onclick="abrirModal('privacidad')">PolÃ­ticas de Privacidad</a>
+<a onclick="abrirModal('privacidad')">Políticas de Privacidad</a>
 
 </div>
 
 </footer>
+
+<!-- MODAL INFORMATIVO DEL FOOTER -->
 
 <div class="modal" id="modal">
 
@@ -518,150 +847,618 @@ alt="WhatsApp">
 
 </div>
 
+<!-- MODAL ADMINISTRADOR -->
+
+<div class="admin-modal" id="adminModal" onclick="overlayClick(event)">
+
+<div class="modal-content">
+
+<span class="cerrar" onclick="closeAdminModal()">&times;</span>
+
+<!-- VISTA LOGIN -->
+
+<div id="loginView">
+
+<h3>Acceso administrativo</h3>
+
+<p class="sub">Ingresa tus credenciales para registrar envíos</p>
+
+<div class="field">
+<label>Usuario</label>
+<input type="text" id="adminUser" placeholder="Usuario" autocomplete="off">
+</div>
+
+<div class="field">
+<label>Contraseña</label>
+<input type="password" id="adminPass" placeholder="Contraseña" autocomplete="off">
+</div>
+
+<button class="btn" onclick="loginAdmin()">Ingresar</button>
+
+<div id="loginMsg"></div>
+
+</div>
+
+<!-- VISTA PANEL -->
+
+<div id="panelView" style="display:none;">
+
+<h3>Registrar envío</h3>
+
+<p class="sub">Completa los datos del paquete</p>
+
+<form id="shipmentForm" onsubmit="event.preventDefault(); saveShipment();">
+
+<div class="fields-grid">
+
+<div class="field">
+<label> Número de guía *</label>
+<input type="text" id="f_guia" placeholder="Ej: VE123456" required>
+</div>
+
+<div class="field">
+<label> Remitente</label>
+<input type="text" id="f_remitente" placeholder="Nombre del remitente">
+</div>
+
+<div class="field">
+<label> Destinatario</label>
+<input type="text" id="f_destinatario" placeholder="Nombre del destinatario">
+</div>
+
+<div class="field">
+<label> Documento receptor</label>
+<input type="text" id="f_documento" placeholder="Número de documento">
+</div>
+
+<div class="field">
+<label> Dirección entrega</label>
+<input type="text" id="f_direccion" placeholder="Dirección completa">
+</div>
+
+<div class="field">
+<label> Ciudad / Destino</label>
+<input type="text" id="f_destino" placeholder="Ej: Medellín, Antioquia">
+</div>
+
+<div class="field">
+<label> Fecha</label>
+<input type="date" id="f_fecha">
+</div>
+
+<div class="field">
+<label> Ciudad de origen</label>
+<input type="text" id="f_origen" placeholder="Ej: Bogotá, Cundinamarca">
+</div>
+
+<div class="field">
+<label> Ruta nacional</label>
+<input type="text" id="f_destinoRuta" placeholder="Ej: Bogotá  Medellín">
+</div>
+
+<div class="field">
+<label> Estado</label>
+<input type="text" id="f_estado" list="estadosList" placeholder="Ej: En tránsito">
+<datalist id="estadosList">
+<option value="En bodega"></option>
+<option value="En tránsito"></option>
+<option value="En centro de distribución"></option>
+<option value="En reparto"></option>
+<option value="Entregado"></option>
+<option value="Devuelto"></option>
+</datalist>
+</div>
+
+<div class="field full">
+<label> Observaciones (peso, cantidades, contenido, etc.)</label>
+<textarea id="f_observaciones" rows="3" placeholder="Ej: 2 cajas de 5 kg cada una, contenido frágil, 3 prendas de vestir..."></textarea>
+</div>
+
+</div>
+
+<button type="submit" class="btn"> Guardar envío y descargar factura</button>
+
+</form>
+
+<div id="saveMsg"></div>
+
+<span class="link-logout" onclick="logoutAdmin()">Cerrar sesión</span>
+
+</div>
+
+</div>
+
+</div>
+
 <script>
 
-const API_URL = "https://script.google.com/macros/s/AKfycbx3dJBrLKJkak7NponIQQfRrvXIm5UeiCf4WzN90dPlMpQUjQ-c3BCtVg7HZlzQEd0sZA/exec";
+/* =========================================================
+   CONFIGURACIÓN
+   ========================================================= */
 
-async function buscarGuia(){
+const API_URL = "https://script.google.com/macros/s/AKfycbyZYFxavjpCLU9rzWwwSG7rrYDxjhuPv4X6o7uMtcNkhmbMPAWeXzxCwYP-B_VlR2Yiww/exec";
 
-const guia = document.getElementById("guia").value.trim();
+const ADMIN_USER  = "colombia2026";
+const ADMIN_PASS  = "Colombia2026";
+const ADMIN_CLAVE = "Colombia2026";
 
-const resultado = document.getElementById("resultado");
+const CAMPOS = [
+  "guia",
+  "remitente",
+  "destinatario",
+  "documento",
+  "direccion",
+  "destino",
+  "fecha",
+  "origen",
+  "destinoRuta",
+  "estado",
+  "observaciones"
+];
 
-if(!guia){
+/* =========================================================
+   UTILIDADES
+   ========================================================= */
 
-alert("Por favor ingresa un nÃºmero de guÃ­a");
-
-return;
-
+function esc(v){
+  return String(v === null || v === undefined ? "" : v)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#39;");
 }
 
-resultado.style.display = "block";
-
-resultado.innerHTML = "Buscando informaciÃ³n...";
-
-try{
-
-const response = await fetch(`${API_URL}?guia=${guia}`);
-
-const data = await response.json();
-
-if(data.error){
-
-resultado.innerHTML = `<strong>${data.error}</strong>`;
-
-return;
-
+function formatFecha(f){
+  if(!f) return "-";
+  const s = String(f);
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(m) return m[3] + "/" + m[2] + "/" + m[1];
+  return s;
 }
 
-resultado.innerHTML = `
-
-<h3 style="margin-bottom:15px;color:#0d47a1;">
-InformaciÃ³n del EnvÃ­o
-</h3>
-
-<p><strong>NÃºmero de GuÃ­a:</strong> ${data.guia}</p>
-
-<p><strong>Cliente:</strong> ${data.cliente}</p>
-
-<p><strong>Ciudad Destino:</strong> ${data.destino}</p>
-
-<p><strong>Estado:</strong> ${data.estado}</p>
-
-<p><strong>Fecha:</strong> ${data.fecha}</p>
-
-<p><strong>Producto Enviado:</strong> ${data.producto}</p>
-
-<p><strong>Observaciones:</strong> ${data.observaciones}</p>
-
-`;
-
-}catch(error){
-
-resultado.innerHTML = "Error al consultar la guÃ­a";
-
-console.error(error);
-
-}
-
-}
+/* =========================================================
+   MODAL INFORMATIVO (FOOTER)
+   ========================================================= */
 
 function abrirModal(tipo){
 
-const modal = document.getElementById("modal");
+  const modal = document.getElementById("modal");
+  const contenido = document.getElementById("contenidoModal");
 
-const contenido = document.getElementById("contenidoModal");
+  if(tipo === "contactanos"){
+    contenido.innerHTML = `
+    <h2>Contáctanos</h2>
+    <p>Estamos disponibles para ayudarte con tus envíos y rastreos.</p>
+    <p><strong>WhatsApp:</strong> +57 3138596350</p>
+    <p><strong>Email:</strong> viaexpress@mbox.re</p>
+    <p><strong>Horario:</strong> Lunes a Sábado de 8:00 AM a 6:00 PM</p>
+    `;
+  }
 
-if(tipo === "contactanos"){
+  if(tipo === "nosotros"){
+    contenido.innerHTML = `
+    <h2>Nosotros</h2>
+    <p>VíaExpress es una empresa colombiana fundada en 2017 especializada en mensajería y paquetería nacional.</p>
+    <p>Nuestro objetivo es ofrecer entregas rápidas, seguras y modernas en toda Colombia.</p>
+    `;
+  }
 
-contenido.innerHTML = `
-<h2>ContÃ¡ctanos</h2>
+  if(tipo === "privacidad"){
+    contenido.innerHTML = `
+    <h2>Políticas de Privacidad</h2>
+    <p>La información de nuestros clientes es protegida y utilizada únicamente para procesos logísticos y de rastreo.</p>
+    <p>No compartimos datos personales con terceros sin autorización.</p>
+    `;
+  }
 
-<p>Estamos disponibles para ayudarte con tus envÃ­os y rastreos.</p>
-
-<p><strong>WhatsApp:</strong> +57 3138596350</p>
-
-<p><strong>Email:</strong> viaexpress@mbox.re</p>
-
-<p><strong>Horario:</strong> Lunes a SÃ¡bado de 8:00 AM a 6:00 PM</p>
-`;
-
-}
-
-if(tipo === "nosotros"){
-
-contenido.innerHTML = `
-<h2>Nosotros</h2>
-
-<p>
-VÃ­aExpress es una empresa colombiana fundada en 2017 especializada en mensajerÃ­a
-y paqueterÃ­a nacional.
-</p>
-
-<p>
-Nuestro objetivo es ofrecer entregas rÃ¡pidas, seguras y modernas en toda Colombia.
-</p>
-`;
-
-}
-
-if(tipo === "privacidad"){
-
-contenido.innerHTML = `
-<h2>PolÃ­ticas de Privacidad</h2>
-
-<p>
-La informaciÃ³n de nuestros clientes es protegida y utilizada Ãºnicamente
-para procesos logÃ­sticos y de rastreo.
-</p>
-
-<p>
-No compartimos datos personales con terceros sin autorizaciÃ³n.
-</p>
-`;
-
-}
-
-modal.style.display = "flex";
-
+  modal.style.display = "flex";
 }
 
 function cerrarModal(){
-
-document.getElementById("modal").style.display = "none";
-
+  document.getElementById("modal").style.display = "none";
 }
 
-window.onclick = function(event){
+window.addEventListener("click", function(event){
+  const modal = document.getElementById("modal");
+  if(event.target === modal){
+    cerrarModal();
+  }
+});
 
-const modal = document.getElementById("modal");
+/* =========================================================
+   MODAL ADMIN
+   ========================================================= */
 
-if(event.target === modal){
+function openAdminModal(){
+  document.getElementById("adminModal").classList.add("active");
+  document.body.style.overflow = "hidden";
 
-cerrarModal();
-
+  if(sessionStorage.getItem("viaexpress_admin") === "1"){
+    showPanel();
+  }else{
+    showLogin();
+  }
 }
 
+function closeAdminModal(){
+  document.getElementById("adminModal").classList.remove("active");
+  document.body.style.overflow = "";
+}
+
+function overlayClick(e){
+  if(e.target.id === "adminModal"){
+    closeAdminModal();
+  }
+}
+
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape"){
+    closeAdminModal();
+    cerrarModal();
+  }
+});
+
+function showLogin(){
+  document.getElementById("loginView").style.display = "block";
+  document.getElementById("panelView").style.display = "none";
+  document.getElementById("loginMsg").innerHTML = "";
+  document.getElementById("adminUser").value = "";
+  document.getElementById("adminPass").value = "";
+}
+
+function showPanel(){
+  document.getElementById("loginView").style.display = "none";
+  document.getElementById("panelView").style.display = "block";
+  document.getElementById("saveMsg").innerHTML = "";
+}
+
+function loginAdmin(){
+  const user = document.getElementById("adminUser").value.trim();
+  const pass = document.getElementById("adminPass").value;
+  const msg  = document.getElementById("loginMsg");
+
+  if(user === ADMIN_USER && pass === ADMIN_PASS){
+    sessionStorage.setItem("viaexpress_admin","1");
+    showPanel();
+  }else{
+    msg.innerHTML = `<div class="error-box"> Usuario o contraseña incorrectos</div>`;
+  }
+}
+
+function logoutAdmin(){
+  sessionStorage.removeItem("viaexpress_admin");
+  showLogin();
+}
+
+document.getElementById("adminPass").addEventListener("keydown", function(e){
+  if(e.key === "Enter"){
+    e.preventDefault();
+    loginAdmin();
+  }
+});
+
+/* =========================================================
+   FACTURA PDF
+   ========================================================= */
+
+function generateInvoice(data){
+
+  if(!window.jspdf || !window.jspdf.jsPDF){
+    console.warn("jsPDF no cargado");
+    return;
+  }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+
+  const AZUL    = [13, 71, 161];
+  const AZUL2   = [25, 118, 210];
+  const NARANJA = [255, 152, 0];
+  const GRIS    = [90, 100, 115];
+
+  /* Encabezado */
+  doc.setFillColor(AZUL[0], AZUL[1], AZUL[2]);
+  doc.rect(0, 0, 210, 40, "F");
+
+  doc.setFillColor(NARANJA[0], NARANJA[1], NARANJA[2]);
+  doc.rect(0, 40, 210, 3, "F");
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(22);
+  doc.text("VÍAEXPRESS COLOMBIA", 14, 18);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  doc.text("Envíos Nacionales en Colombia  |  NIT 901.509.697-8", 14, 25);
+  doc.text("Tel: +57 3138596350  |  viaexpress@mbox.re", 14, 31);
+  doc.text("CALLE 23 A N 10 73 Casanare", 14, 36);
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(15);
+  doc.text("FACTURA DE ENVÍO", 196, 18, { align: "right" });
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  doc.text("Guía N°: " + (data.guia || "-"), 196, 26, { align: "right" });
+  doc.text("Fecha: " + formatFecha(data.fecha), 196, 32, { align: "right" });
+
+  /* Remitente / Destinatario */
+  let y = 52;
+
+  doc.setFillColor(241, 245, 255);
+  doc.setDrawColor(219, 230, 251);
+  doc.roundedRect(14, y, 88, 32, 3, 3, "FD");
+
+  doc.setTextColor(AZUL[0], AZUL[1], AZUL[2]);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10);
+  doc.text("REMITENTE", 18, y + 7);
+
+  doc.setTextColor(30, 30, 30);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(11);
+  doc.text(data.remitente || "-", 18, y + 15);
+
+  doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]);
+  doc.setFontSize(9);
+  doc.text("Origen: " + (data.origen || "-"), 18, y + 24);
+
+  doc.setFillColor(241, 245, 255);
+  doc.setDrawColor(219, 230, 251);
+  doc.roundedRect(108, y, 88, 32, 3, 3, "FD");
+
+  doc.setTextColor(AZUL[0], AZUL[1], AZUL[2]);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10);
+  doc.text("DESTINATARIO", 112, y + 7);
+
+  doc.setTextColor(30, 30, 30);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(11);
+  doc.text(data.destinatario || "-", 112, y + 15);
+
+  doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]);
+  doc.setFontSize(9);
+  doc.text("Documento: " + (data.documento || "-"), 112, y + 24);
+
+  /* Tabla */
+  doc.autoTable({
+    startY: y + 42,
+    head: [["Campo", "Detalle del envío"]],
+    body: [
+      ["Número de guía",       data.guia || "-"],
+      ["Destino",              data.destino || "-"],
+      ["Dirección de entrega", data.direccion || "-"],
+      ["Ruta nacional",        (data.origen || "-") + "    " + (data.destinoRuta || "-")],
+      ["Estado actual",        data.estado || "-"],
+      ["Observaciones",        data.observaciones || "Sin observaciones"]
+    ],
+    theme: "grid",
+    headStyles: {
+      fillColor: AZUL,
+      textColor: 255,
+      fontStyle: "bold",
+      fontSize: 11
+    },
+    bodyStyles: { textColor: 40, fontSize: 11 },
+    alternateRowStyles: { fillColor: [241, 245, 255] },
+    styles: {
+      cellPadding: 4,
+      lineColor: [219, 230, 251],
+      overflow: "linebreak"
+    },
+    columnStyles: {
+      0: { fontStyle: "bold", cellWidth: 60, textColor: AZUL }
+    },
+    margin: { left: 14, right: 14 }
+  });
+
+  /* Caja estado */
+  const finalY = doc.lastAutoTable.finalY + 10;
+
+  doc.setFillColor(236, 255, 243);
+  doc.setDrawColor(155, 231, 183);
+  doc.roundedRect(14, finalY, 182, 18, 3, 3, "FD");
+
+  doc.setTextColor(12, 122, 62);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.text("Estado actual del envío: " + (data.estado || "-"), 20, finalY + 11);
+
+  /* Pie */
+  doc.setDrawColor(219, 230, 251);
+  doc.line(14, 270, 196, 270);
+
+  doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  doc.text("Gracias por confiar en VíaExpress Colombia.", 105, 277, { align: "center" });
+  doc.text(
+    "Documento generado automáticamente - " + new Date().toLocaleString("es-CO"),
+    105, 282, { align: "center" }
+  );
+
+  doc.save("Factura_" + (data.guia || "envio") + ".pdf");
+}
+
+/* =========================================================
+   GUARDAR ENVÍO
+   ========================================================= */
+
+async function saveShipment(){
+
+  const msg = document.getElementById("saveMsg");
+
+  const payload = { accion:"guardar", clave: ADMIN_CLAVE };
+
+  CAMPOS.forEach(function(campo){
+    const input = document.getElementById("f_" + campo);
+    payload[campo] = input ? input.value.trim() : "";
+  });
+
+  if(payload.guia === ""){
+    msg.innerHTML = `<div class="warning-box"> El número de guía es obligatorio</div>`;
+    return;
+  }
+
+  msg.innerHTML = `<div class="loading-box"> Guardando envío...</div>`;
+
+  try{
+
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await response.json();
+
+    if(data.ok){
+
+      msg.innerHTML = `
+      <div class="status-box">
+         Envío ${data.actualizado ? "actualizado" : "registrado"} correctamente:
+        <strong>${esc(payload.guia)}</strong><br>
+        <span style="font-weight:400;font-size:14px;"> Descargando factura PDF...</span>
+      </div>`;
+
+      try{
+        generateInvoice(payload);
+      }catch(err){
+        console.error("Error generando factura:", err);
+        msg.innerHTML += `<div class="warning-box"> No se pudo generar la factura PDF</div>`;
+      }
+
+      document.getElementById("shipmentForm").reset();
+
+    }else{
+      msg.innerHTML = `
+      <div class="error-box">
+         ${esc(data.error || "No se pudo guardar el envío")}
+      </div>`;
+    }
+
+  }catch(error){
+    msg.innerHTML = `<div class="warning-box"> Error al conectar con el servidor</div>`;
+    console.error(error);
+  }
+}
+
+/* =========================================================
+   RASTREO
+   ========================================================= */
+
+async function buscarGuia(){
+
+  const guia = document.getElementById("guia").value.trim();
+  const resultado = document.getElementById("resultado");
+
+  if(!guia){
+    resultado.style.display = "block";
+    resultado.innerHTML = `<div class="warning-box"> Por favor ingresa un número de guía</div>`;
+    return;
+  }
+
+  resultado.style.display = "block";
+  resultado.innerHTML = `<div class="loading-box"> Buscando información del envío...</div>`;
+
+  const url = API_URL + "?guia=" + encodeURIComponent(guia);
+
+  try{
+
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if(data.encontrado){
+
+      const obsTexto = (data.observaciones && String(data.observaciones).trim() !== "")
+        ? esc(data.observaciones)
+        : "Sin observaciones";
+
+      resultado.innerHTML = `
+
+      <div class="result-card">
+
+        <div class="result-header">
+          <h3> Envío encontrado</h3>
+          <p>Información actualizada de tu paquete</p>
+        </div>
+
+        <div class="result-body">
+
+          <div class="result-grid">
+
+            <div class="info-box">
+              <span> Número de guía</span>
+              <strong>${esc(data.guia)}</strong>
+            </div>
+
+            <div class="info-box">
+              <span> Remitente</span>
+              <strong>${esc(data.remitente)}</strong>
+            </div>
+
+            <div class="info-box">
+              <span> Destinatario</span>
+              <strong>${esc(data.destinatario)}</strong>
+            </div>
+
+            <div class="info-box">
+              <span> Documento receptor</span>
+              <strong>${esc(data.documento)}</strong>
+            </div>
+
+            <div class="info-box">
+              <span> Dirección entrega</span>
+              <strong>${esc(data.direccion)}</strong>
+            </div>
+
+            <div class="info-box">
+              <span> Destino</span>
+              <strong>${esc(data.destino)}</strong>
+            </div>
+
+            <div class="info-box">
+              <span> Fecha</span>
+              <strong>${formatFecha(data.fecha)}</strong>
+            </div>
+
+          </div>
+
+          <div class="route-box">
+            <h4> Ruta nacional</h4>
+            <p> ${esc(data.origen)}   ${esc(data.destinoRuta)}</p>
+          </div>
+
+          <div class="obs-box">
+            <span> Observaciones</span>
+            <strong>${obsTexto}</strong>
+          </div>
+
+          <div class="status-box">
+             Estado actual: <strong>${esc(data.estado)}</strong>
+          </div>
+
+        </div>
+
+      </div>
+      `;
+
+    }else{
+
+      resultado.innerHTML = `
+      <div class="error-box">
+         Número de guía no encontrado
+      </div>
+      `;
+    }
+
+  }catch(error){
+    resultado.innerHTML = `<div class="warning-box"> Error al conectar con el servidor</div>`;
+    console.error(error);
+  }
 }
 
 </script>
