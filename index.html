@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>VíaExpress Colombia | Envíos Nacionales</title>
 
@@ -678,7 +679,7 @@ style="width:220px;max-width:90%;height:auto;display:block;margin:auto;object-fi
 
 <h1>VíaExpress</h1>
 
-<p>Soluciones rápidas y seguras de mensajería y paquetería en toda Colombia </p>
+<p>Soluciones rápidas y seguras de mensajería y paquetería en toda Colombia</p>
 
 </header>
 
@@ -809,12 +810,12 @@ Contacto
 <p>Acceso exclusivo para registrar y actualizar envíos</p>
 
 <button class="btn" onclick="openAdminModal()">
- Acceso administrativo
+Acceso administrativo
 </button>
 
 </section>
 
-<a href="https://wa.me/+573138596350" class="whatsapp-float" target="_blank">
+<a href="https://wa.me/+573138596350" class="whatsapp-float" target="_blank" rel="noopener">
 <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp">
 </a>
 
@@ -892,52 +893,52 @@ Contacto
 <div class="fields-grid">
 
 <div class="field">
-<label> Número de guía *</label>
+<label>Número de guía *</label>
 <input type="text" id="f_guia" placeholder="Ej: VE123456" required>
 </div>
 
 <div class="field">
-<label> Remitente</label>
+<label>Remitente</label>
 <input type="text" id="f_remitente" placeholder="Nombre del remitente">
 </div>
 
 <div class="field">
-<label> Destinatario</label>
+<label>Destinatario</label>
 <input type="text" id="f_destinatario" placeholder="Nombre del destinatario">
 </div>
 
 <div class="field">
-<label> Documento receptor</label>
+<label>Documento receptor</label>
 <input type="text" id="f_documento" placeholder="Número de documento">
 </div>
 
 <div class="field">
-<label> Dirección entrega</label>
+<label>Dirección entrega</label>
 <input type="text" id="f_direccion" placeholder="Dirección completa">
 </div>
 
 <div class="field">
-<label> Ciudad / Destino</label>
+<label>Ciudad / Destino</label>
 <input type="text" id="f_destino" placeholder="Ej: Medellín, Antioquia">
 </div>
 
 <div class="field">
-<label> Fecha</label>
+<label>Fecha</label>
 <input type="date" id="f_fecha">
 </div>
 
 <div class="field">
-<label> Ciudad de origen</label>
+<label>Ciudad de origen</label>
 <input type="text" id="f_origen" placeholder="Ej: Bogotá, Cundinamarca">
 </div>
 
 <div class="field">
-<label> Ruta nacional</label>
-<input type="text" id="f_destinoRuta" placeholder="Ej: Bogotá  Medellín">
+<label>Ruta nacional</label>
+<input type="text" id="f_destinoRuta" placeholder="Ej: Bogotá a Medellín">
 </div>
 
 <div class="field">
-<label> Estado</label>
+<label>Estado</label>
 <input type="text" id="f_estado" list="estadosList" placeholder="Ej: En tránsito">
 <datalist id="estadosList">
 <option value="En bodega"></option>
@@ -950,13 +951,13 @@ Contacto
 </div>
 
 <div class="field full">
-<label> Observaciones (peso, cantidades, contenido, etc.)</label>
+<label>Observaciones (peso, cantidades, contenido, etc.)</label>
 <textarea id="f_observaciones" rows="3" placeholder="Ej: 2 cajas de 5 kg cada una, contenido frágil, 3 prendas de vestir..."></textarea>
 </div>
 
 </div>
 
-<button type="submit" class="btn"> Guardar envío y descargar factura</button>
+<button type="submit" class="btn">Guardar envío y descargar factura</button>
 
 </form>
 
@@ -1122,7 +1123,7 @@ function loginAdmin(){
     sessionStorage.setItem("viaexpress_admin","1");
     showPanel();
   }else{
-    msg.innerHTML = `<div class="error-box"> Usuario o contraseña incorrectos</div>`;
+    msg.innerHTML = `<div class="error-box">Usuario o contraseña incorrectos</div>`;
   }
 }
 
@@ -1153,7 +1154,6 @@ function generateInvoice(data){
   const doc = new jsPDF({ unit: "mm", format: "a4" });
 
   const AZUL    = [13, 71, 161];
-  const AZUL2   = [25, 118, 210];
   const NARANJA = [255, 152, 0];
   const GRIS    = [90, 100, 115];
 
@@ -1167,7 +1167,7 @@ function generateInvoice(data){
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(22);
-  doc.text("VÍAEXPRESS COLOMBIA", 14, 18);
+  doc.text("VIAEXPRESS COLOMBIA", 14, 18);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
@@ -1231,7 +1231,7 @@ function generateInvoice(data){
       ["Número de guía",       data.guia || "-"],
       ["Destino",              data.destino || "-"],
       ["Dirección de entrega", data.direccion || "-"],
-      ["Ruta nacional",        (data.origen || "-") + "    " + (data.destinoRuta || "-")],
+      ["Ruta nacional",        (data.origen || "-") + "  a  " + (data.destinoRuta || "-")],
       ["Estado actual",        data.estado || "-"],
       ["Observaciones",        data.observaciones || "Sin observaciones"]
     ],
@@ -1299,11 +1299,11 @@ async function saveShipment(){
   });
 
   if(payload.guia === ""){
-    msg.innerHTML = `<div class="warning-box"> El número de guía es obligatorio</div>`;
+    msg.innerHTML = `<div class="warning-box">El número de guía es obligatorio</div>`;
     return;
   }
 
-  msg.innerHTML = `<div class="loading-box"> Guardando envío...</div>`;
+  msg.innerHTML = `<div class="loading-box">Guardando envío...</div>`;
 
   try{
 
@@ -1319,16 +1319,16 @@ async function saveShipment(){
 
       msg.innerHTML = `
       <div class="status-box">
-         Envío ${data.actualizado ? "actualizado" : "registrado"} correctamente:
+        Envío ${data.actualizado ? "actualizado" : "registrado"} correctamente:
         <strong>${esc(payload.guia)}</strong><br>
-        <span style="font-weight:400;font-size:14px;"> Descargando factura PDF...</span>
+        <span style="font-weight:400;font-size:14px;">Descargando factura PDF...</span>
       </div>`;
 
       try{
         generateInvoice(payload);
       }catch(err){
         console.error("Error generando factura:", err);
-        msg.innerHTML += `<div class="warning-box"> No se pudo generar la factura PDF</div>`;
+        msg.innerHTML += `<div class="warning-box">No se pudo generar la factura PDF</div>`;
       }
 
       document.getElementById("shipmentForm").reset();
@@ -1336,12 +1336,12 @@ async function saveShipment(){
     }else{
       msg.innerHTML = `
       <div class="error-box">
-         ${esc(data.error || "No se pudo guardar el envío")}
+        ${esc(data.error || "No se pudo guardar el envío")}
       </div>`;
     }
 
   }catch(error){
-    msg.innerHTML = `<div class="warning-box"> Error al conectar con el servidor</div>`;
+    msg.innerHTML = `<div class="warning-box">Error al conectar con el servidor</div>`;
     console.error(error);
   }
 }
@@ -1357,12 +1357,12 @@ async function buscarGuia(){
 
   if(!guia){
     resultado.style.display = "block";
-    resultado.innerHTML = `<div class="warning-box"> Por favor ingresa un número de guía</div>`;
+    resultado.innerHTML = `<div class="warning-box">Por favor ingresa un número de guía</div>`;
     return;
   }
 
   resultado.style.display = "block";
-  resultado.innerHTML = `<div class="loading-box"> Buscando información del envío...</div>`;
+  resultado.innerHTML = `<div class="loading-box">Buscando información del envío...</div>`;
 
   const url = API_URL + "?guia=" + encodeURIComponent(guia);
 
@@ -1382,7 +1382,7 @@ async function buscarGuia(){
       <div class="result-card">
 
         <div class="result-header">
-          <h3> Envío encontrado</h3>
+          <h3>Envío encontrado</h3>
           <p>Información actualizada de tu paquete</p>
         </div>
 
@@ -1391,54 +1391,54 @@ async function buscarGuia(){
           <div class="result-grid">
 
             <div class="info-box">
-              <span> Número de guía</span>
+              <span>Número de guía</span>
               <strong>${esc(data.guia)}</strong>
             </div>
 
             <div class="info-box">
-              <span> Remitente</span>
+              <span>Remitente</span>
               <strong>${esc(data.remitente)}</strong>
             </div>
 
             <div class="info-box">
-              <span> Destinatario</span>
+              <span>Destinatario</span>
               <strong>${esc(data.destinatario)}</strong>
             </div>
 
             <div class="info-box">
-              <span> Documento receptor</span>
+              <span>Documento receptor</span>
               <strong>${esc(data.documento)}</strong>
             </div>
 
             <div class="info-box">
-              <span> Dirección entrega</span>
+              <span>Dirección entrega</span>
               <strong>${esc(data.direccion)}</strong>
             </div>
 
             <div class="info-box">
-              <span> Destino</span>
+              <span>Destino</span>
               <strong>${esc(data.destino)}</strong>
             </div>
 
             <div class="info-box">
-              <span> Fecha</span>
+              <span>Fecha</span>
               <strong>${formatFecha(data.fecha)}</strong>
             </div>
 
           </div>
 
           <div class="route-box">
-            <h4> Ruta nacional</h4>
-            <p> ${esc(data.origen)}   ${esc(data.destinoRuta)}</p>
+            <h4>Ruta nacional</h4>
+            <p>${esc(data.origen)}  a  ${esc(data.destinoRuta)}</p>
           </div>
 
           <div class="obs-box">
-            <span> Observaciones</span>
+            <span>Observaciones</span>
             <strong>${obsTexto}</strong>
           </div>
 
           <div class="status-box">
-             Estado actual: <strong>${esc(data.estado)}</strong>
+            Estado actual: <strong>${esc(data.estado)}</strong>
           </div>
 
         </div>
@@ -1450,13 +1450,13 @@ async function buscarGuia(){
 
       resultado.innerHTML = `
       <div class="error-box">
-         Número de guía no encontrado
+        Número de guía no encontrado
       </div>
       `;
     }
 
   }catch(error){
-    resultado.innerHTML = `<div class="warning-box"> Error al conectar con el servidor</div>`;
+    resultado.innerHTML = `<div class="warning-box">Error al conectar con el servidor</div>`;
     console.error(error);
   }
 }
